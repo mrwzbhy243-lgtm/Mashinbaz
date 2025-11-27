@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ارسال موقعیت با پیامک</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; direction: rtl; text-align: center; }
+    button { padding: 10px 16px; font-size: 16px; }
+    #status { margin-top: 12px; color: #333; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <h2>ارسال موقعیت با پیامک</h2>
+  <p>روی دکمه بزنید؛ پس از دریافت موقعیت، اپ پیامک با متن آماده باز می‌شود.</p>
+  <button id="sendBtn">ارسال موقعیت به والد</button>
+  <div id="status"></div>
+
+  <script>
+    const TARGET = '+989927451173';
+    const sendBtn = document.getElementById('sendBtn');
+    const status = document.getElementById('status');
+    function show(s){ status.textContent = s; }
+
+    sendBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) { show('مرورگر از موقعیت پشتیبانی نمی‌کند.'); return; }
+      show('در حال دریافت موقعیت…');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          const mapsLink = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+          const body = encodeURIComponent(`موقعیت من: ${mapsLink}`);
+          const smsLink = `sms:${TARGET}?body=${body}`;
+          show('موقعیت آماده شده. اپ پیامک باز می‌شود — لطفاً ارسال کنید.');
+          window.location.href = smsLink;
+        },
+        (err) => {
+          show('خطا در دریافت موقعیت: ' + err.message);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    });
+  </script>
+</body>
+</html>
